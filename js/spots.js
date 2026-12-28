@@ -13,10 +13,11 @@
    wind    x along the wave, z at the shore. Offshore wind has a negative z
    water   deep: looking into it. thin: with the sun coming through. reef: the bottom. clear: metres you can see down
    sun     the direction to the sun
+   shore   where you watch from, and reefAt how far in the dry reef is
    danger  what waits inside for a surfer who is not picked up */
 export const SPOTS=[
  {id:'teahupoo',n:'Teahupoʻo',where:'Tahiti',ready:true,tag:'Thick glassy barrels over a razor reef, and a spit that can blow you off your board.',
-  shape:{throwTo:1.12,fall:2.0,hold:2.2,hollow:.62,lip:.21,trough:-.25},size:[4.6,8.6],peel:11.5,c:8,run:84,bend:1,wind:[1.2,-5.5],
+  shape:{throwTo:1.12,fall:2.0,hold:2.2,hollow:.62,lip:.21,trough:-.25},size:[4.6,8.6],peel:11.5,c:8,run:84,shore:[165,20,178],reefAt:150,bend:1,wind:[1.2,-5.5],
   water:{deep:[.004,.075,.125],mid:[.0,.26,.33],thin:[.16,.80,.70],reef:[.33,.36,.24],clear:3.4},sun:[.52,.62,-.52],danger:'dry reef'},
  {id:'shipstern',n:'Shipstern Bluff',where:'Tasmania',ready:false,tag:'Steps in the face that throw you into the air.'},
  {id:'theright',n:'The Right',where:'Western Australia',ready:false,tag:'A slab that rears straight up out of deep water.'},

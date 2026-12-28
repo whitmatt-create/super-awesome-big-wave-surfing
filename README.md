@@ -6,19 +6,20 @@ Teahupoʻo is ready to surf. Shipstern Bluff, The Right, Nazaré and Mavericks a
 
 ## Playing
 
+You watch from the shore for the whole wave, from the tow-in to the rescue.
+
 | | Keyboard | Controller | Touch |
 |---|---|---|---|
 | Let go of the rope | Space | A | "Let go" button |
-| Steer up and down the wave | Left / Right | Left stick | Left thumb |
-
-Stalling (Up, B or L2, or the Stall button) slows you down so that the barrel catches up, lets the wave lift you, and tightens your turns. L2 can be half pressed. Tucking (Down, A or R2, or the Tuck button) goes faster.
-
-The in-game "How to play" page lists every control, including balance, stalling, tucking and the rescue drone.
+| Up and down the wall | Up / Down | Left stick | Slide a thumb |
+| Stall, to slow down | Left | Left stick or L2 | "Stall" button |
+| Speed up and crouch | Right | Left stick or R2 | "Speed" button |
+| Mark the surfer | Click, or arrows and Space | Left stick and A | Tap them |
 
 1. **Tow-in.** Hold on until the wave stands up, then let go.
-2. **Bottom turn.** Drop to the bottom and swing back up into the barrel. Too early and you go over the falls. Too late and it lands on you.
-3. **Barrel.** Hold your line and your balance, and get out with the spit.
-4. **Rescue.** After a wipe-out, mark the surfer from the drone so that the ski can reach them.
+2. **Drop.** You go to the bottom by yourself. Climb back up as the lip starts to throw.
+3. **Barrel.** Stall to let it catch you, speed up to stay ahead of the foam ball, and crouch when the spit comes.
+4. **Rescue.** After a wipe-out, the jet ski comes in. Mark the surfer when they bob up in the whitewater, before they run out of air or reach the reef.
 
 ## Running it
 
@@ -35,9 +36,11 @@ Run the tests with `npm test`.
 | `js/wave.js` | Turns a spot into the wave's shape. The drawing and the riding both read the same table |
 | `js/shaders.js`, `js/render.js` | The water, sky and everything drawn |
 | `js/spray.js` | Spray, spit and whitewater |
-| `js/ride.js` | Riding: tow, speed, steering, balance and every way it can end |
-| `js/ragdoll.js`, `js/rescue.js` | Wipe-outs, and the drone rescue |
-| `js/game.js`, `js/main.js` | The cameras and order of play, and the menus |
+| `js/ride.js` | Riding: tow, speed, steering, stalling and every way it can end |
+| `js/ragdoll.js`, `js/rescue.js` | Wipe-outs, and the jet ski rescue |
+| `js/game.js`, `js/main.js` | The view from the shore and the order of play, and the menus and hints |
+
+`shore` in `js/spots.js` is where you watch from.
 
 `phiAt`, `sizeAt` and `bendAt` in the shaders repeat `phi`, `size` and `bend` in `js/wave.js`, so change both together.
 

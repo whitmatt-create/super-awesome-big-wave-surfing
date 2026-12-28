@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Super Awesome Big Wave Surfing</title>
-<meta name="description" content="Get towed into the biggest waves in the world, make it out of the barrel, and if you don't, fly the drone that finds you.">
+<meta name="description" content="Get towed into the biggest waves in the world, make it out of the barrel, and if you don't, send in the jet ski to find you.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f6f86">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
@@ -14,10 +14,11 @@
 <div id="hud" hidden>
  <div id="wavetag" class="tag"></div><button id="pause" class="quiet">Menu</button>
  <div id="tubetag" class="tag" hidden></div>
- <div id="gauge" hidden><div class="names"><span>Foam ball</span><b>In the pocket</b><span>Shoulder</span></div><div id="pocket"><i></i></div><div id="bal"><i></i></div><div id="pace"><span></span><b>Stalling</b></div></div>
+ <div id="gauge" hidden><div class="names"><span>Foam ball</span><b>In the pocket</b><span>Shoulder</span></div><div id="pocket"><i></i></div><div id="pace"><span></span><b></b></div></div>
+ <div id="cue" hidden><span></span></div>
  <div id="hint" role="status" hidden></div>
- <div id="touchpad"><button id="btuck">Tuck</button><button id="bstall">Stall</button><button id="bgo">Let go</button></div>
- <div id="drone" hidden><span class="corner"></span><span class="corner"></span><span class="corner"></span><span class="corner"></span><div id="ring" hidden></div><div id="here" hidden></div><div id="seen" hidden>Last seen</div><div id="aim"></div></div>
+ <div id="touchpad"><button id="btuck">Speed</button><button id="bstall">Stall</button><button id="bgo">Let go</button></div>
+ <div id="search" hidden><div id="ring" hidden></div><div id="here" hidden></div><div id="seen" hidden>Last seen</div><div id="aim"></div></div>
  <div id="lungs" hidden><div><span>Air left</span><small id="reefm"></small></div><div id="air"><i></i></div></div>
  <div id="skisay" class="tag" hidden></div>
  <div id="tape" hidden></div><button id="skip" class="quiet" hidden></button>
@@ -29,8 +30,8 @@
  <div id="pick" hidden><div id="faces"></div><button class="quiet back home">Back</button></div>
  <div id="how" hidden>
   <h2>Catching it</h2><ul><li>Hold the rope while the ski pulls you in</li><li><b>Let go</b> as the wave stands up under you: <span data-key="go"></span></li></ul>
-  <h2>Riding it</h2><ul><li><b>Steer:</b> <span data-key="steer"></span>. Left climbs the wall, right drops down it</li><li><b>Drop</b> to the bottom, then swing back up the wall and let the lip throw over you</li><li><b>Too early</b> and you lose speed and go over the falls. <b>Too late</b> and the whitewater lands on you</li><li><b>High on the wall is fast, low is slow.</b> Go up to outrun the foam ball, down to let the barrel catch up</li><li><b>Tuck</b> under the lip, and to go faster: <span data-key="tuck"></span></li><li><b>Stall</b> to slow down. The barrel catches you up, the wave lifts you, and you turn tighter. Hold it too long and the foam ball gets you: <span data-key="stall"></span></li><li><b>Balance:</b> <span data-key="lean"></span>. The spit will try to blow you off</li></ul>
-  <h2>If you fall</h2><ul><li>You fly the drone. <b>Mark the surfer</b> when they come up, and the ski goes there: <span data-key="mark"></span></li><li>They keep going under. Watch which way the water moves and guess where they'll be next</li><li>When a set comes through, the ski has to run for it</li><li>Get them before they run out of air or reach the reef, and you surf again. Lose them and the session is over</li></ul>
+  <h2>Riding it</h2><ul><li>You drop to the bottom by yourself. <b>Climb</b> back up the wall as the lip starts to throw: <span data-key="up"></span></li><li><b>Up and down</b> the wall: <span data-key="steer"></span>. Let go and you hold your line</li><li><b>Stall</b> to slow down and let the barrel catch you: <span data-key="stall"></span></li><li><b>Speed up</b> to stay ahead of the foam ball, and crouch when the spit comes: <span data-key="tuck"></span></li><li>Too high and you go over the falls. Too low, or too slow, and the whitewater lands on you</li></ul>
+  <h2>If you fall</h2><ul><li>The jet ski comes in to look. <b>Mark the surfer</b> when they bob up, and it goes there: <span data-key="mark"></span></li><li>They keep going under. Watch which way the water moves and guess where they'll be next</li><li>When another wave comes through, the ski has to run for it</li><li>Get them before they run out of air or reach the reef, and you surf again. Lose them and the session is over</li></ul>
   <label><input type="checkbox" id="nohow"> Don't show this again</label><button id="howok" class="first back">Got it</button></div>
  <div id="set" hidden><button id="sndb" class="quiet"></button><button id="qb" class="quiet"></button><button id="shb" class="quiet"></button><button id="rmb" class="quiet"></button><button id="fulb" class="quiet">Full screen</button><p id="rec"></p><button class="quiet back home">Back</button></div>
 </div></div>

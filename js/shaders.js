@@ -62,7 +62,7 @@ void main(){float s=a.x,x=uX+uSpan*(30.*s+420.*s*s*s*s*s)+3600.*sign(s)*pow(abs(
  p=P;n=N;tx=normalize(X);w=vec4(psi,a.y,q.w*h-max(a.z,0.),q.z*h);g=vec2(h,a.z);gl_Position=uM*vec4(P,1.);}`;
 export const WATER_FS=HEAD+SKY+WAVE.replace('uniform sampler2D uTab;','')
  .replace(/vec4 tab[\s\S]*?\n/,'\n')+`
-in vec3 p,n,tx;in vec4 w;in vec2 g;uniform vec3 uE,uDeep,uMid,uThin,uReef;uniform float uSwell,uClear,uChaos,uReefZ,uNear;uniform vec4 uMess;uniform sampler2D uNm;out vec4 o;
+in vec3 p,n,tx;in vec4 w;in vec2 g;uniform vec3 uE,uDeep,uMid,uThin,uReef;uniform float uSwell,uZoom,uClear,uChaos,uReefZ,uNear;uniform vec4 uMess;uniform sampler2D uNm;out vec4 o;
 void main(){vec3 V=uE-p;float D=length(V);V/=D;vec3 N=normalize(n),T=normalize(tx),B=normalize(cross(N,T));/* B points up the wall */
  float psi=w.x,row=w.y,arc=w.z,thick=max(w.w,.02),h=g.x;
  float onBack=smoothstep(${f(ROW.lip+2)},${f(ROW.lip-12)},row),lip=smoothstep(${f(ROW.lip-6)},${f(ROW.lip+4)},row)*smoothstep(${f(ROW.wall+4)},${f(ROW.wall-4)},row),wall=smoothstep(${f(ROW.under)},${f(ROW.wall)},row)*smoothstep(${f(ROW.flat+6)},${f(ROW.flat-10)},row);
@@ -70,7 +70,7 @@ void main(){vec3 V=uE-p;float D=length(V);V/=D;vec3 N=normalize(n),T=normalize(t
  /* the pattern rides up the wall with the water, and lies still on the flat */
  vec2 q=mix(vec2(p.x,arc-uCrest),vec2(p.x,-p.z),onBack);
  float steep=1.-abs(N.y),streak=wall*smoothstep(-3.5,-.3,psi);
- float fade=1./(1.+D*.018);
+ /* a long lens brings the detail closer */float fade=1./(1.+D*uZoom*.018);
  vec2 r1=texture(uNm,q*vec2(.055,.055)+uT*vec2(.004,.006)).rg*2.-1.,r2=texture(uNm,q*vec2(.19,.17)-uT*vec2(.011,.004)).rg*2.-1.,r3=texture(uNm,q*vec2(.71,.63)+uT*vec2(.02,.013)).rg*2.-1.;
  vec2 rs=texture(uNm,q*vec2(.21,.035)).rg*2.-1.,rf=texture(uNm,q*vec2(.62,.10)+.3).rg*2.-1.;
  vec2 calm=r1*.15+r2*(.05+.06*fade)+r3*.07*fade,glass=rs*vec2(.20,.05)+rf*vec2(.10,.03)*fade+r1*.07;
@@ -138,11 +138,11 @@ void main(){vec3 V=uE-p;float D=length(V);V/=D;vec3 N=normalize(n),T=normalize(t
 /* --- surfers, skis, boats and rocks --- */
 export const SOLID_VS=HEAD+`layout(location=0) in vec3 a;layout(location=1) in vec3 b;layout(location=2) in vec3 c;layout(location=3) in vec4 d;uniform mat4 uM,uW;uniform float uOl;out vec3 p,n,col;out vec4 t;out vec3 lp;
 void main(){vec4 q=uW*vec4(a,1.);n=normalize(mat3(uW)*b);if(uOl>0.)q.xyz+=n*uOl*clamp((uM*q).w,1.,16.);p=q.xyz;col=c;t=d;lp=a;gl_Position=uM*q;}`;
-export const SOLID_FS=HEAD+`in vec3 p,n,col;in vec4 t;in vec3 lp;uniform vec3 uE,uSun;uniform float uOl,uShade,uWetS;out vec4 o;
+export const SOLID_FS=HEAD+`in vec3 p,n,col;in vec4 t;in vec3 lp;uniform vec3 uE,uSun,uGhost;uniform float uOl,uShade,uWetS;out vec4 o;
 float H(vec3 q){q=fract(q*.3183+.1);q*=17.;return fract(q.x*q.y*q.z*(q.x+q.y+q.z));}
 float N3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(H(i),H(i+vec3(1,0,0)),f.x),mix(H(i+vec3(0,1,0)),H(i+vec3(1,1,0)),f.x),f.y),mix(mix(H(i+vec3(0,0,1)),H(i+vec3(1,0,1)),f.x),mix(H(i+vec3(0,1,1)),H(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float el(vec2 q,vec2 c,vec2 r){return length((q-c)/r);}
-void main(){if(uOl>0.){o=vec4(.012,.008,.014,1.);return;}float m=floor(t.z+.001),ao=t.w,g=20.,sp=.12;vec3 k=col,V=normalize(uE-p),N=normalize(n);if(dot(N,V)<0.)N=normalize(N-V*dot(N,V)*1.02);float px=length(fwidth(lp));vec2 u=t.xy;
+void main(){if(uGhost.b>0.){o=vec4(uGhost,1.);return;}if(uOl>0.){o=vec4(.012,.008,.014,1.);return;}float m=floor(t.z+.001),ao=t.w,g=20.,sp=.12;vec3 k=col,V=normalize(uE-p),N=normalize(n);if(dot(N,V)<0.)N=normalize(N-V*dot(N,V)*1.02);float px=length(fwidth(lp));vec2 u=t.xy;
  if(m==8.&&u.x<2.&&px<.05){vec2 q=vec2(abs(u.x),u.y);float md=floor(fract(t.z)*10.+.5);vec3 dk=vec3(.05,.025,.02);vec2 ec=vec2(.35,.13),er=vec2(.21,.205);if(md==2.)er=vec2(.2,.1);if(md==3.)er.y=.15;if(md==1.)er.y=.19;if(md==4.)er=vec2(.23,.26);
   float e=el(q,ec,er),pu=md==4.?.055:.085;vec3 w=vec3(.97);w=mix(w,dk,smoothstep(pu+.012,pu,length(q-ec-vec2(-.03,-.01))));w=mix(w,vec3(1.),smoothstep(.034,.022,length(vec2(u.x-sign(u.x)*.32-.035,u.y-.16))));k=mix(k,dk,smoothstep(1.24,1.14,e));k=mix(k,w,smoothstep(1.03,.95,e));
   float tilt=md==3.?.55:md==2.?-.5:md==4.?-.25:-.08,by=md==3.?.33:md==2.?.33:md==4.?.55:.43;k=mix(k,dk,smoothstep(1.12,.92,el(q,vec2(.36,by+tilt*(q.x-.36)),vec2(.23,.055))));
