@@ -64,6 +64,8 @@ export class Wave{
   return {wet:n%2==1,phi,h,d:Math.sqrt(best)*h,row,z,y}}
  /* the height of the water seen from above */
  surface(x,z,t){const phi=this.phi(x,t),h=this.size(x),v=(z-this.crest(t)-this.bend(phi))/h;if(v<-4.1||v>4.1)return 0;const u=clamp((phi/this.H-PSI0)/(PSI1-PSI0))*(NP-1),i=Math.min(NP-2,u|0),f=u-i,T=this.T;let top=-9,z0=0,y0=0;for(let j=0;j<NS;j++){const e=(j*NP+i)*4,z1=mix(T[e],T[e+4],f),y1=mix(T[e+1],T[e+5],f);if(j&&(z0<=v)!=(z1<=v))top=Math.max(top,y0+(y1-y0)*(v-z0)/(z1-z0));z0=z1;y0=y1}return top>-9?top*h:0}
+ /* the height of the lowest water at a place: the flat under the lip, not the lip */
+ surfaceUnder(x,z,t){const phi=this.phi(x,t),h=this.size(x),v=(z-this.crest(t)-this.bend(phi))/h;if(v<-4.1||v>4.1)return 0;let low=9;const a=[0,0,0,0],b=[0,0,0,0];this.read(phi,ROW.wall,a);for(let j=ROW.wall+1;j<NS;j++){this.read(phi,j,b);if((a[0]<=v)!=(b[0]<=v))low=Math.min(low,a[1]+(b[1]-a[1])*(v-a[0])/(b[0]-a[0]));a[0]=b[0];a[1]=b[1]}return low<9?low*h:0}
  /* how fast the water itself moves at a point in or near the wave. It is drawn up the wall, thrown with the lip, and churns once it has broken */
  flow(q,t){const psi=q.phi/this.H,h=q.h,c=this.spot.c,near=Math.exp(-q.d/(h*.22)),S=this.S,broke=smooth(S.fall*.9,S.fall+S.hold*.8,psi);if(q.z<-4.1||q.z>4.1)return [0,0,0];
   const a=this.read(q.phi,q.row-1),b=this.read(q.phi,q.row+1);let dz=a[0]-b[0],dy=a[1]-b[1];const l=Math.hypot(dz,dy)||1;dz/=l;dy/=l;const lip=q.row>ROW.lip-6&&q.row<ROW.wall+6?1:0,wall=q.row>=ROW.wall&&q.row<ROW.flat?1:0,k=lip?1:wall?.4+.6*smooth(-3,0,psi):q.row<ROW.lip?.15:.5;

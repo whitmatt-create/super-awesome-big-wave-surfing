@@ -11,6 +11,8 @@ Teahupoʻo is ready to surf. Shipstern Bluff, The Right, Nazaré and Mavericks a
 | Let go of the rope | Space | A | "Let go" button |
 | Steer up and down the wave | Left / Right | Left stick | Left thumb |
 
+Stalling (Up, B or L2, or the Stall button) slows you down so that the barrel catches up, lets the wave lift you, and tightens your turns. L2 can be half pressed. Tucking (Down, A or R2, or the Tuck button) goes faster.
+
 The in-game "How to play" page lists every control, including balance, stalling, tucking and the rescue drone.
 
 1. **Tow-in.** Hold on until the wave stands up, then let go.

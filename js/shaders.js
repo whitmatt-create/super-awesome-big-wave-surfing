@@ -62,7 +62,7 @@ void main(){float s=a.x,x=uX+uSpan*(30.*s+420.*s*s*s*s*s)+3600.*sign(s)*pow(abs(
  p=P;n=N;tx=normalize(X);w=vec4(psi,a.y,q.w*h-max(a.z,0.),q.z*h);g=vec2(h,a.z);gl_Position=uM*vec4(P,1.);}`;
 export const WATER_FS=HEAD+SKY+WAVE.replace('uniform sampler2D uTab;','')
  .replace(/vec4 tab[\s\S]*?\n/,'\n')+`
-in vec3 p,n,tx;in vec4 w;in vec2 g;uniform vec3 uE,uDeep,uMid,uThin,uReef;uniform float uClear,uChaos,uReefZ,uNear;uniform vec4 uMess;uniform sampler2D uNm;out vec4 o;
+in vec3 p,n,tx;in vec4 w;in vec2 g;uniform vec3 uE,uDeep,uMid,uThin,uReef;uniform float uSwell,uClear,uChaos,uReefZ,uNear;uniform vec4 uMess;uniform sampler2D uNm;out vec4 o;
 void main(){vec3 V=uE-p;float D=length(V);V/=D;vec3 N=normalize(n),T=normalize(tx),B=normalize(cross(N,T));/* B points up the wall */
  float psi=w.x,row=w.y,arc=w.z,thick=max(w.w,.02),h=g.x;
  float onBack=smoothstep(${f(ROW.lip+2)},${f(ROW.lip-12)},row),lip=smoothstep(${f(ROW.lip-6)},${f(ROW.lip+4)},row)*smoothstep(${f(ROW.wall+4)},${f(ROW.wall-4)},row),wall=smoothstep(${f(ROW.under)},${f(ROW.wall)},row)*smoothstep(${f(ROW.flat+6)},${f(ROW.flat-10)},row);
@@ -76,6 +76,8 @@ void main(){vec3 V=uE-p;float D=length(V);V/=D;vec3 N=normalize(n),T=normalize(t
  vec2 calm=r1*.15+r2*(.05+.06*fade)+r3*.07*fade,glass=rs*vec2(.20,.05)+rf*vec2(.10,.03)*fade+r1*.07;
  calm*=mix(.55,1.,fade)*(1.-.5*smoothstep(.25,.05,dot(N,V)));
  vec2 rip=mix(calm,glass,max(streak,lip*.8));
+ /* seen from the air, lines of swell roll in across the open sea */
+ if(uSwell>0.){float k=(p.z-uT*uC+9.*sin(p.x*.012+1.)+5.*sin(p.x*.031))*.082+1.3*sin(p.z*.013+uT*.05),away=smoothstep(1.6,4.,abs(p.z-uCrest)/h);N=normalize(N+vec3(0.,0.,-uSwell*.13/(1.+D*.004)*cos(k)*(.7+.3*sin(k*.31+p.x*.015))*away));}
  vec3 Nw=normalize(N+(T*rip.x+B*rip.y));float ndv=dot(Nw,V);if(ndv<.02)Nw=normalize(Nw+V*(.03-ndv));ndv=max(dot(Nw,V),.02);
 
  /* --- foam --- */

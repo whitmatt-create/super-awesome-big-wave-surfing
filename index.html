@@ -14,10 +14,10 @@
 <div id="hud" hidden>
  <div id="wavetag" class="tag"></div><button id="pause" class="quiet">Menu</button>
  <div id="tubetag" class="tag" hidden></div>
- <div id="gauge" hidden><div class="names"><span>Foam ball</span><b>In the pocket</b><span>Shoulder</span></div><div id="pocket"><i></i></div><div id="bal"><i></i></div></div>
+ <div id="gauge" hidden><div class="names"><span>Foam ball</span><b>In the pocket</b><span>Shoulder</span></div><div id="pocket"><i></i></div><div id="bal"><i></i></div><div id="pace"><span></span><b>Stalling</b></div></div>
  <div id="hint" role="status" hidden></div>
  <div id="touchpad"><button id="btuck">Tuck</button><button id="bstall">Stall</button><button id="bgo">Let go</button></div>
- <div id="drone" hidden><span class="corner"></span><span class="corner"></span><span class="corner"></span><span class="corner"></span><div id="ring" hidden></div><div id="aim"></div></div>
+ <div id="drone" hidden><span class="corner"></span><span class="corner"></span><span class="corner"></span><span class="corner"></span><div id="ring" hidden></div><div id="here" hidden></div><div id="seen" hidden>Last seen</div><div id="aim"></div></div>
  <div id="lungs" hidden><div><span>Air left</span><small id="reefm"></small></div><div id="air"><i></i></div></div>
  <div id="skisay" class="tag" hidden></div>
  <div id="tape" hidden></div><button id="skip" class="quiet" hidden></button>
@@ -29,7 +29,7 @@
  <div id="pick" hidden><div id="faces"></div><button class="quiet back home">Back</button></div>
  <div id="how" hidden>
   <h2>Catching it</h2><ul><li>Hold the rope while the ski pulls you in</li><li><b>Let go</b> as the wave stands up under you: <span data-key="go"></span></li></ul>
-  <h2>Riding it</h2><ul><li><b>Steer:</b> <span data-key="steer"></span>. Left climbs the wall, right drops down it</li><li><b>Drop</b> to the bottom, then swing back up the wall and let the lip throw over you</li><li><b>Too early</b> and you lose speed and go over the falls. <b>Too late</b> and the whitewater lands on you</li><li><b>High on the wall is fast, low is slow.</b> Go up to outrun the foam ball, down to let the barrel catch up</li><li><b>Tuck</b> under the lip: <span data-key="tuck"></span></li><li><b>Stall</b> to sink deeper into the barrel: <span data-key="stall"></span></li><li><b>Balance:</b> <span data-key="lean"></span>. The spit will try to blow you off</li></ul>
+  <h2>Riding it</h2><ul><li><b>Steer:</b> <span data-key="steer"></span>. Left climbs the wall, right drops down it</li><li><b>Drop</b> to the bottom, then swing back up the wall and let the lip throw over you</li><li><b>Too early</b> and you lose speed and go over the falls. <b>Too late</b> and the whitewater lands on you</li><li><b>High on the wall is fast, low is slow.</b> Go up to outrun the foam ball, down to let the barrel catch up</li><li><b>Tuck</b> under the lip, and to go faster: <span data-key="tuck"></span></li><li><b>Stall</b> to slow down. The barrel catches you up, the wave lifts you, and you turn tighter. Hold it too long and the foam ball gets you: <span data-key="stall"></span></li><li><b>Balance:</b> <span data-key="lean"></span>. The spit will try to blow you off</li></ul>
   <h2>If you fall</h2><ul><li>You fly the drone. <b>Mark the surfer</b> when they come up, and the ski goes there: <span data-key="mark"></span></li><li>They keep going under. Watch which way the water moves and guess where they'll be next</li><li>When a set comes through, the ski has to run for it</li><li>Get them before they run out of air or reach the reef, and you surf again. Lose them and the session is over</li></ul>
   <label><input type="checkbox" id="nohow"> Don't show this again</label><button id="howok" class="first back">Got it</button></div>
  <div id="set" hidden><button id="sndb" class="quiet"></button><button id="qb" class="quiet"></button><button id="shb" class="quiet"></button><button id="rmb" class="quiet"></button><button id="fulb" class="quiet">Full screen</button><p id="rec"></p><button class="quiet back home">Back</button></div>

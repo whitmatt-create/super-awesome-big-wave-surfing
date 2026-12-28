@@ -3,7 +3,7 @@
 import {G,clamp,mix,smooth,chase,add,sub,scale,unit,cross,dot,len,wobble,rng} from './math.js';
 import {ROW} from './wave.js';
 export const TUNE={
- drive:4.7,drag:.0205,flat:2.8,carve:.03,stall:5.2,     /* what speeds you up and slows you down */
+ drive:4.7,drag:.0205,flat:2.8,carve:.03,stall:7,       /* what speeds you up and slows you down */
  turn:2.0,lift:5.6,liftV:11.5,                          /* how fast the board turns, and how hard the wave draws you up when you are slow */
  tow:7,rope:9.5};                                         /* speed behind the ski, and the length of the rope */
 export const NO_INPUT={x:0,lean:0,tuck:false,stall:false,go:false};
@@ -22,9 +22,11 @@ export class Ride{
   if(this.phase=='tow'){this.x+=TUNE.tow*dt;this.swing=chase(this.swing,-I.x,3,dt);this.a=chase(this.a,top*(.80+.13*this.swing),5,dt);this.th=chase(this.th,this.swing*.25,4,dt);this.low=chase(this.low,.4,4,dt);this.tip=chase(this.tip,-this.swing*.5,5,dt);
    if(psi>L.early&&psi<L.late)this.say('release');if(I.go||psi>-.55)this.release(psi,!I.go);return}
   /* a key is all or nothing, so it is eased in the way a thumb on a stick would be */
-  this.st=chase(this.st||0,-clamp(I.x,-1,1),11,dt);const steer=this.st,/* the help lets go of somebody who keeps the stick pushed down the wave, or holding one key would ride the whole wave */aid=this.wilful(I.x,dt),tuck=I.tuck||L.tuck&&this.covered,sn=this.slope(this.a),steep=smooth(-.05,.72,sn),flat=smooth(.4,-1.5,this.a),lift=smooth(.15,.9,sn)*Math.max(0,1.28-this.v/TUNE.liftV)*TUNE.lift+flat*2.2,/* under the lip the wave drinks the water off the flat, which carries you back up the wall */suck=smooth(h*.2,-h*.12,this.a)*smooth(-.4,.6,psi)*(2.4+3.4*L.assist)*aid-(this.turned&&psi>-2?smooth(top*.55,top*.92,this.a)*L.assist*7:0);
+  this.st=chase(this.st||0,-clamp(I.x,-1,1),11,dt);
+  /* stalling: weight on the tail and a hand in the wall. It slows you so the barrel catches up, lets the wave lift you, and turns you tighter. It can be half on */
+  const brake=this.brake=chase(this.brake||0,this.turned?clamp(+I.stall):0,9,dt);const steer=this.st,/* the help lets go of somebody who keeps the stick pushed down the wave, or holding one key would ride the whole wave */aid=this.wilful(I.x,dt),tuck=I.tuck||L.tuck&&this.covered,sn=this.slope(this.a),steep=smooth(-.05,.72,sn),flat=smooth(.4,-1.5,this.a),lift=smooth(.15,.9,sn)*Math.max(0,1.28-this.v/TUNE.liftV)*TUNE.lift+flat*2.2,/* under the lip the wave drinks the water off the flat, which carries you back up the wall */suck=smooth(h*.2,-h*.12,this.a)*smooth(-.4,.6,psi)*(2.4+3.4*L.assist)*aid-(this.turned&&psi>-2?smooth(top*.55,top*.92,this.a)*L.assist*7:0);
   this.low=chase(this.low,tuck?.92:.28+.3*Math.min(1,Math.abs(this.om)/2),7,dt);
-  const rate=(TUNE.turn+.22*(this.sk[1]-3))*(tuck?.72:1)*(.45+.55*Math.min(1,this.v/9)),want=steer*rate;
+  const rate=(TUNE.turn+.22*(this.sk[1]-3))*(tuck?.72:1)*(1+.4*brake)*(.45+.55*Math.min(1,this.v/9)),want=steer*rate;
   /* left alone, the board settles into the line that holds its height */
   const trim=Math.asin(clamp(-lift/Math.max(this.v,3),-.6,0));let help=0;if(Math.abs(steer)<.12)help=(trim-this.th)*(.5+1.7*L.assist);
   /* the board can't carve straight up out of the lip, so it is eased off near the top on easier levels */
@@ -32,11 +34,11 @@ export class Ride{
   if(L.assist&&psi>-1.5){const hi=smooth(top*.62,top*.95,this.a);help-=hi*L.assist*(2.4+Math.max(0,this.th)*3.5)}
   this.om=chase(this.om,want+help,9,dt);this.th=clamp(this.th+this.om*dt,-1.45,1.35);
   /* the pocket has the most push, so falling behind on the wall feeds you a little speed. More of it on easier levels */
-  const feed=(1.1+2.6*L.assist)*smooth(this.w.S.fall*.35,this.w.S.fall+this.w.S.hold*.35,psi)*smooth(.3,h*.22,this.a)*(I.stall?0:1);
-  const drv=TUNE.drive+.32*(this.sk[0]-3),drag=TUNE.drag*(tuck?.88:1);let dv=-G*.92*sn*Math.sin(this.th)+drv*steep*Math.max(0,Math.cos(this.th))-drag*this.v*this.v-Math.abs(this.om)*this.v*TUNE.carve+feed-flat*TUNE.flat*(1-.45*L.assist)-(I.stall?TUNE.stall:0);
+  const feed=(1.1+2.6*L.assist)*smooth(this.w.S.fall*.35,this.w.S.fall+this.w.S.hold*.35,psi)*smooth(.3,h*.22,this.a)*(1-brake);
+  const drv=TUNE.drive+.32*(this.sk[0]-3),drag=TUNE.drag*(tuck?.8:1);let dv=-G*.92*sn*Math.sin(this.th)+drv*steep*Math.max(0,Math.cos(this.th))-drag*this.v*this.v-Math.abs(this.om)*this.v*TUNE.carve+feed-flat*TUNE.flat*(1-.45*L.assist)-brake*TUNE.stall*smooth(L.slowest,L.slowest+3,this.v);
   /* the blast of the spit pushes you along */
   if(this.spitAt!=null){const u=(this.t-this.spitAt)/.95;if(u<1){dv+=6.5*Math.sin(u*Math.PI)*(this.covered||u>.2?1:.3);this.gust=Math.sin(Math.min(1,u)*Math.PI)}else{this.spitAt=null;this.gust=0}}
-  this.v=Math.max(1.2,this.v+dv*dt);this.x+=(this.v*Math.cos(this.th)+(this.covered&&!I.stall?L.assist*aid*2.6*clamp(psi-this.w.S.fall*.6,0,1.4):0))*dt;this.a=Math.max(-7,this.a+(this.v*Math.sin(this.th)+lift+suck)*dt);
+  this.v=Math.max(1.2,this.v+dv*dt);this.x+=(this.v*Math.cos(this.th)+(this.covered?(1-brake)*L.assist*aid*2.6*clamp(psi-this.w.S.fall*.6,0,1.4):0))*dt;this.a=Math.max(-7,this.a+(this.v*Math.sin(this.th)+lift+suck)*dt);
   if(this.a<1&&!this.turned){this.turned=this.t;this.say('bottom')}
   this.gone(dt,I,psi,h,top,sn,tuck)}
  wilful(x,dt){this.held=x>.5?(this.held||0)+dt:0;return 1-smooth(.8,1.6,this.held)}
@@ -47,7 +49,7 @@ export class Ride{
   /* a spit comes when the barrel has held for a while, and again as it runs out into the channel */
   const n=this.spits.length;if(this.spitAt==null&&this.covered&&(n==0&&this.tube>2.6||n==1&&this.x>this.w.run-30&&this.t-this.spits[0]>2.5)){this.spitAt=this.t;this.spits.push(this.t);this.events.push('spit')}
   this.white=chase(this.white,this.spitAt!=null?this.gust*.8:0,9,dt);
-  const skill=1.25-.12*this.sk[2],blow=(this.gust||0)*3.2+(this.covered?.55+.45*smooth(S.fall*.8,S.fall+S.hold*.6,psi):.25)+Math.abs(this.om)*.16+smooth(0,-1.5,this.a)*.3,push=wobble(this.t*1.5,this.bn)*blow*L.shaky*skill*(tuck?.62:1);
+  const skill=1.25-.12*this.sk[2],blow=(this.gust||0)*3.2+(this.covered?.55+.45*smooth(S.fall*.8,S.fall+S.hold*.6,psi):.25)+Math.abs(this.om)*.16+smooth(0,-1.5,this.a)*.3+(this.brake||0)*.2,push=wobble(this.t*1.5,this.bn)*blow*L.shaky*skill*(tuck?.62:1);
   this.b+=(push*1.7+this.b*.9*L.shaky-this.b*L.right*1.2+clamp(I.lean,-1,1)*2.6)*dt;this.b=clamp(this.b,-1.2,1.2);this.tip=chase(this.tip,clamp(-this.om*.32+this.b*.55,-.9,.9),8,dt);
   if(Math.abs(this.b)>=1)return this.over(this.gust>.3?'spit':'spill');
   if(this.a>top-.2){if(psi<-2.6&&this.quality<.5&&this.v<9)return this.over('missed');if(psi<-1.15&&this.v>6)return this.over('kick');return this.over('falls')}

@@ -21,7 +21,7 @@ function padTick(now){const p=pads();last={};if(!p)return;const ax=p.axes,B=p.bu
  if($('splash')){if(any)$('splash').click()}
  else if(page()){const d=['up','down','left','right'].find((k,i)=>B[12+i]),m=Math.max(Math.abs(lx),Math.abs(ly));let w=d||null;if(!w&&m>(goWay?PAD.stop:PAD.go))w=Math.abs(ly)>=Math.abs(lx)?(ly<0?'up':'down'):lx<0?'left':'right';if(!w)goWay=null;else if(w!=goWay){goWay=w;goAt=now+PAD.first;walk(w)}else if(now>goAt){goAt=now+PAD.again;walk(w)}
   if(Math.abs(ry)>PAD.dead)$('menu').scrollTop+=ry*14;if(fresh(0)){const a=document.activeElement;if(picks().includes(a))a.click();else home()}if(fresh(1)||fresh(9)){const b=picks().find(e=>e.classList.contains('back'));if(b)b.click()}}
- else{if(fresh(0)||fresh(7)||fresh(5))TAPS.go=true;if(fresh(9))TAPS.pause=true;if(fresh(0)||fresh(1))TAPS.skip=true;last={x:clamp(curve(lx)+(B[15]?1:0)-(B[14]?1:0),-1,1),y:clamp(curve(ly)+(B[13]?1:0)-(B[12]?1:0),-1,1),lean:curve(rx),ry:curve(ry),tuck:B[0]||B[7],stall:B[1]||B[6]}}
+ else{if(fresh(0)||fresh(7)||fresh(5))TAPS.go=true;if(fresh(9))TAPS.pause=true;if(fresh(0)||fresh(1))TAPS.skip=true;last={x:clamp(curve(lx)+(B[15]?1:0)-(B[14]?1:0),-1,1),y:clamp(curve(ly)+(B[13]?1:0)-(B[12]?1:0),-1,1),lean:curve(rx),ry:curve(ry),tuck:B[0]||B[7],stall:B[1]?1:p.buttons[6]?Math.max(p.buttons[6].value,+p.buttons[6].pressed):0}}
  was=B}
 /* --- keyboard --- */
 const TYPED={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ShiftLeft:'d',ShiftRight:'d',KeyQ:'q',KeyE:'e',Space:'go',Enter:'go'};
@@ -37,6 +37,6 @@ export function bind(el){stage=el;const at=e=>{const r=el.getBoundingClientRect(
  $('bgo').addEventListener('pointerdown',e=>{e.preventDefault();TAPS.go=true})}
 export const tapGo=()=>{TAPS.go=true};
 /* what is being asked for right now. Single presses are handed over once */
-export function read(now){padTick(now);const k=v=>keys.has(v)?1:0,o={x:clamp(k('r')-k('l')+(last.x||0)+touch.x,-1,1),y:clamp(k('d')-k('u')+(last.y||0),-1,1),lean:clamp(k('e')-k('q')+(last.lean||0)+touch.lean,-1,1),ry:last.ry||0,tuck:!!(k('d')||last.tuck||touch.tuck),stall:!!(k('u')||last.stall||touch.stall),...TAPS};for(const n in TAPS)TAPS[n]=false;return o}
+export function read(now){padTick(now);const k=v=>keys.has(v)?1:0,o={x:clamp(k('r')-k('l')+(last.x||0)+touch.x,-1,1),y:clamp(k('d')-k('u')+(last.y||0),-1,1),lean:clamp(k('e')-k('q')+(last.lean||0)+touch.lean,-1,1),ry:last.ry||0,tuck:!!(k('d')||last.tuck||touch.tuck),stall:Math.max(k('u'),last.stall>.08?last.stall:0,+touch.stall),...TAPS};for(const n in TAPS)TAPS[n]=false;return o}
 export const flush=()=>{for(const n in TAPS)TAPS[n]=false};
 export function buzz(ms,hard=.6){if(!input.buzz)return;try{if(input.kind=='pad'){const p=pads(),v=p&&p.vibrationActuator;if(v)v.playEffect('dual-rumble',{duration:ms,weakMagnitude:hard,strongMagnitude:hard*.8}).catch(()=>{})}else if(input.kind=='touch'&&navigator.vibrate)navigator.vibrate(ms)}catch(e){}}
