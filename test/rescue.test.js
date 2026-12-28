@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {Wave} from '../js/wave.js';import {SPOTS} from '../js/spots.js';import {LEVELS} from '../js/levels.js';import {SURFERS} from '../js/surfers.js';import {Ride,pilot,NO_INPUT} from '../js/ride.js';import {tumble} from '../js/ragdoll.js';import {Rescue,finder} from '../js/rescue.js';
+const run=(lv,n,help)=>{const w=new Wave(SPOTS[0],6.5,n),r=new Rescue(w,9+n,[40+n*7,0,70],SURFERS[0],LEVELS[lv],n);for(let i=0;i<60*150&&!r.end;i++){r.step(1/60);if(help)finder(r)}return r};
+test('a sharp drone pilot nearly always gets the surfer back',()=>{for(const lv in LEVELS){const a=Array.from({length:10},(_,i)=>run(lv,i,true)),ok=a.filter(r=>r.end=='saved').length;assert.ok(ok>=(lv=='legend'?6:8),`${lv} ${a.map(r=>r.end+' '+(r.t-r.t0).toFixed(0))}`)}});
+test('nobody is saved without a mark, and it always ends',()=>{for(let i=0;i<5;i++){const r=run('charger',i,false);assert.ok(['drowned','reef'].includes(r.end),String(r.end))}});
+test('a fall stays in one piece and near the water',()=>{const w=new Wave(SPOTS[0],7,1),r=new Ride(w,SURFERS[1],LEVELS.charger,1);while(!r.end)r.step(1/60,NO_INPUT);const d=tumble(r);for(const J of d.J)for(const p of J){assert.ok(p.every(Number.isFinite));assert.ok(p[1]>-4&&p[1]<25);assert.ok(Math.hypot(p[0]-J[0][0],p[1]-J[0][1],p[2]-J[0][2])<2.2)}});

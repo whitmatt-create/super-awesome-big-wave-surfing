@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Super Awesome Big Wave Surfing</title>
+<meta name="description" content="Get towed into the biggest waves in the world, make it out of the barrel, and if you don't, fly the drone that finds you.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f6f86">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Big Wave Surfing"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head><body>
+<main>
+<canvas id="sea" aria-label="The wave"></canvas>
+<div id="hud" hidden>
+ <div id="wavetag" class="tag"></div><button id="pause" class="quiet">Menu</button>
+ <div id="tubetag" class="tag" hidden></div>
+ <div id="gauge" hidden><div class="names"><span>Foam ball</span><b>In the pocket</b><span>Shoulder</span></div><div id="pocket"><i></i></div><div id="bal"><i></i></div></div>
+ <div id="hint" role="status" hidden></div>
+ <div id="touchpad"><button id="btuck">Tuck</button><button id="bstall">Stall</button><button id="bgo">Let go</button></div>
+ <div id="drone" hidden><span class="corner"></span><span class="corner"></span><span class="corner"></span><span class="corner"></span><div id="ring" hidden></div><div id="aim"></div></div>
+ <div id="lungs" hidden><div><span>Air left</span><small id="reefm"></small></div><div id="air"><i></i></div></div>
+ <div id="skisay" class="tag" hidden></div>
+ <div id="tape" hidden></div><button id="skip" class="quiet" hidden></button>
+ <div id="say" aria-live="polite"></div>
+</div>
+<div id="board" role="status" hidden><p id="bo"></p><div id="bh"><b id="bs"></b><p id="br"></p></div><div id="bt"></div><button id="nx" class="first">Next wave</button><div class="two"><button id="rw" class="quiet">Watch it again</button><button id="bm" class="quiet back">Menu</button></div></div>
+<div id="menu" hidden><div id="card"><h1 id="title">Super Awesome Big Wave Surfing</h1><p id="note" hidden></p>
+ <div id="home"><button id="resume" class="back" hidden></button><button id="go" class="first">Paddle out</button><button id="who" class="quiet"></button><div id="spots"></div><div class="three" id="levels" role="group" aria-label="Level"></div><p id="lvtag" aria-live="polite"></p><div class="two"><button id="howb" class="quiet">How to play</button><button id="setb" class="quiet">Settings</button></div></div>
+ <div id="pick" hidden><div id="faces"></div><button class="quiet back home">Back</button></div>
+ <div id="how" hidden>
+  <h2>Catching it</h2><ul><li>Hold the rope while the ski pulls you in</li><li><b>Let go</b> as the wave stands up under you: <span data-key="go"></span></li></ul>
+  <h2>Riding it</h2><ul><li><b>Steer:</b> <span data-key="steer"></span>. Left climbs the wall, right drops down it</li><li><b>Drop</b> to the bottom, then swing back up the wall and let the lip throw over you</li><li><b>Too early</b> and you lose speed and go over the falls. <b>Too late</b> and the whitewater lands on you</li><li><b>High on the wall is fast, low is slow.</b> Go up to outrun the foam ball, down to let the barrel catch up</li><li><b>Tuck</b> under the lip: <span data-key="tuck"></span></li><li><b>Stall</b> to sink deeper into the barrel: <span data-key="stall"></span></li><li><b>Balance:</b> <span data-key="lean"></span>. The spit will try to blow you off</li></ul>
+  <h2>If you fall</h2><ul><li>You fly the drone. <b>Mark the surfer</b> when they come up, and the ski goes there: <span data-key="mark"></span></li><li>They keep going under. Watch which way the water moves and guess where they'll be next</li><li>When a set comes through, the ski has to run for it</li><li>Get them before they run out of air or reach the reef, and you surf again. Lose them and the session is over</li></ul>
+  <label><input type="checkbox" id="nohow"> Don't show this again</label><button id="howok" class="first back">Got it</button></div>
+ <div id="set" hidden><button id="sndb" class="quiet"></button><button id="qb" class="quiet"></button><button id="shb" class="quiet"></button><button id="rmb" class="quiet"></button><button id="fulb" class="quiet">Full screen</button><p id="rec"></p><button class="quiet back home">Back</button></div>
+</div></div>
+<div id="splash" role="button" tabindex="0" aria-label="Super Awesome Big Wave Surfing. Start"><div class="rays"></div><div class="art" aria-hidden="true"><b>Super</b><b>Awesome</b><b>Big Wave Surfing</b><svg viewBox="0 0 60 200"><path d="M30 2C52 40 58 110 46 176Q30 200 14 176C2 110 8 40 30 2Z" fill="#fbfaf4" stroke="#0c2b21" stroke-width="7"/><path d="M7 120Q30 132 53 120L52 140Q30 152 8 140Z" fill="#ff6b4a"/><path d="M30 8V188" stroke="#0c2b21" stroke-width="3"/></svg></div><p aria-hidden="true">Tap to start</p></div>
+</main>
+<script type="module" src="js/main.js"></script>
+</body></html>
