@@ -1,17 +1,18 @@
 /* Riding the wave, from the tow rope to the channel. The surfer is a point on the wall: x along the wave, a metres up from the trough, th the way the board
    points (0 along the wave, positive up the wall) and v its speed. Everything else follows from the shape of the wave.
-   What the player asks for: climb, from -1 (drop down the wall) to 1 (up it), pace, from -1 (stall) to 1 (crouch and go faster), and go to let go of the rope. */
+   What the player asks for: climb, from -1 (drop down the wall) to 1 (up it), pace, from -1 (stall) to 1 (crouch and go faster), lean, from -1 (back on the tail) to 1 (forward on the nose),
+   and go to let go of the rope. Time here is the wave's own. The game runs it faster than the clock by the spot's speed. */
 import {G,clamp,mix,smooth,chase,add,sub,scale,unit,cross,dot,len,wobble,rng} from './math.js';
 import {ROW} from './wave.js';
 export const TUNE={
  drive:4.7,drag:.0205,flat:2.8,carve:.03,stall:7,pump:2.4,/* what speeds you up and slows you down */
  turn:2.0,lift:5.6,liftV:11.5,                          /* how fast the board turns, and how hard the wave draws you up when you are slow */
- tow:7,rope:9.5};                                         /* speed behind the ski, and the length of the rope */
-export const NO_INPUT={climb:0,pace:0,go:false};
+ tow:7,rope:9.5,lean:1.15};                                         /* speed behind the ski, the length of the rope, and how hard you can lean */
+export const NO_INPUT={climb:0,pace:0,lean:0,go:false};
 /* the board's own axes at a place on the wall. The surfer stands somewhere between upright and square to the water */
 export function boardAt(w,x,a,th,t){const F=w.face(x,a,t),z=unit(add(scale(F.along,Math.cos(th)),F.up,Math.sin(th))),u=unit(add(scale(F.n,.62),[0,1,0],.55)),y=unit(add(u,z,-dot(u,z)));return {o:add(F.p,F.n,.05),x:cross(y,z),y,z,F}}
 export class Ride{
- constructor(wave,surfer,level,seed=1){this.w=wave;this.s=surfer;this.L=level;this.sk=surfer.sk;this.t=-7.2;this.x=14+this.t*TUNE.tow;this.st=0;this.brake=0;this.pump=0;this.held=0;this.phase='tow';this.v=TUNE.tow;this.th=0;this.om=0;this.low=.45;this.tip=0;this.b=0;this.bn=seed*1.7;this.seed=seed;this.tube=0;this.deep=0;this.best=0;this.top=0;this.dip=0;this.bog=0;this.white=0;this.covered=false;this.spits=[];this.spitAt=null;this.quality=0;this.drop=0;this.log=[];this.end=null;this.said={};this.events=[];this.acc=0;const f=this.f0();this.a=wave.top(f.phi,f.h)*.80;this.swing=0;this.place()}
+ constructor(wave,surfer,level,seed=1){this.w=wave;this.s=surfer;this.L=level;this.sk=surfer.sk;this.t=-7.2;/* the tow is about the same length whatever the size of the wave */while(this.t<3&&wave.phi(14+this.t*TUNE.tow,this.t)/wave.H<-1.9-20/wave.H)this.t+=.05;this.x=14+this.t*TUNE.tow;this.st=0;this.brake=0;this.pump=0;this.held=0;this.phase='tow';this.v=TUNE.tow;this.th=0;this.om=0;this.low=.45;this.tip=0;this.b=0;this.ln=0;this.daring=0;this.off=0;this.bn=seed*1.7;this.seed=seed;this.tube=0;this.deep=0;this.best=0;this.top=0;this.dip=0;this.bog=0;this.white=0;this.covered=false;this.spits=[];this.spitAt=null;this.quality=0;this.drop=0;this.log=[];this.end=null;this.said={};this.events=[];this.acc=0;const f=this.f0();this.a=wave.top(f.phi,f.h)*.80;this.swing=0;this.place()}
  f0(){const phi=this.w.phi(this.x,this.t);return {phi,h:this.w.size(this.x)}}
  get psi(){return this.w.phi(this.x,this.t)/this.w.H}
  say(k,once=true){if(once&&this.said[k])return;this.said[k]=1;this.events.push(k)}
@@ -21,7 +22,8 @@ export class Ride{
  step(dt,I){this.acc+=dt;const h=1/120;while(this.acc>=h&&!this.end){this.acc-=h;this.sub(h,I)}this.place();this.log.push({t:this.t,x:this.x,a:this.a,th:this.th,low:this.low,tip:this.tip,v:this.v,tow:this.phase=='tow',tube:this.covered,b:this.b,om:this.om,o:this.board.o})}
  sub(dt,I){this.t+=dt;const {phi,h}=this.f0(),psi=phi/this.w.H,L=this.L,top=this.w.top(phi,h);this.topA=top;
   if(this.phase=='tow'){this.x+=TUNE.tow*dt;this.swing=chase(this.swing,clamp(I.climb),3,dt);this.a=chase(this.a,top*(.80+.13*this.swing),5,dt);this.th=chase(this.th,this.swing*.25,4,dt);this.low=chase(this.low,.4,4,dt);this.tip=chase(this.tip,-this.swing*.5,5,dt);
-   if(psi>L.early&&psi<L.late)this.say('release');if(I.go||psi>-.55)this.release(psi,!I.go);return}
+   if(psi>L.late)this.say('release');if(I.go||psi>.12)this.release(psi,!I.go);return}
+  this.ln=chase(this.ln,clamp(I.lean||0,-1,1),16,dt);
   /* the first turn back up the wall is always the player's to make */if(this.turned&&I.climb>.3)this.climbed=true;
   /* a key is all or nothing, so it is eased in the way a thumb on a stick would be */
   this.st=chase(this.st,clamp(I.climb,-1,1),12,dt);
@@ -42,18 +44,19 @@ export class Ride{
   /* the blast of the spit pushes you along */
   if(this.spitAt!=null){const u=(this.t-this.spitAt)/.95;if(u<1){dv+=6.5*Math.sin(u*Math.PI)*(this.covered||u>.2?1:.3);this.gust=Math.sin(Math.min(1,u)*Math.PI)}else{this.spitAt=null;this.gust=0}}
   this.v=Math.max(1.2,this.v+dv*dt);this.x+=(this.v*Math.cos(this.th)+(this.covered?(1-brake)*aid*2.6*clamp(psi-this.w.S.fall*.6,0,1.4):0))*dt;this.a=Math.max(-7,this.a+(this.v*Math.sin(this.th)+(lift+suck)*rise)*dt);
-  if(this.a<1&&!this.turned){this.turned=this.t;this.say('bottom')}
+  if(this.a<1&&!this.turned){this.turned=this.t;this.b+=(Math.sin(this.bn*7)>0?1:-1)*(.10+.38*this.daring)*L.shock;this.say('bottom')}
   this.gone(dt,psi,h,top,pump)}
  wilful(c,dt){const way=c<-.5?-1:c>.5?1:0;this.held=way&&way==this.way?this.held+dt:0;this.way=way;return 1-smooth(.9,1.7,this.held)}
- release(psi,forced){this.phase='ride';this.drop=this.t;const L=this.L,off=psi<L.early?L.early-psi:psi>L.late?(psi-L.late)*1.9:0;this.quality=Math.exp(-((off/L.soft)**2));this.relPsi=psi;this.v=6.4+4.4*this.quality;this.th=-.62;this.a-=.3;if(forced){this.v=3.6;this.th=.12;this.a=this.topA*.9;this.quality=0}this.events.push(forced?'dragged':this.quality>.85?'perfect':psi<L.early?'early':'late')}
- /* balance, the barrel, and all the ways it can end. Balance looks after itself until the spit comes. Crouching (pace 1) is what gets you through that */
+ release(psi,forced){this.phase='ride';this.drop=this.t;const L=this.L,off=psi<L.early?L.early-psi:0;/* the later you leave it, the steeper the drop, the more it counts and the harder the landing */this.daring=forced?0:smooth(L.early,-.25,psi);this.quality=Math.exp(-((off/L.soft)**2));this.relPsi=psi;this.v=6.4+4.4*this.quality;this.th=-.62;this.a-=.3;if(forced){this.v=3.6;this.th=.12;this.a=this.topA*.9;this.quality=0}this.events.push(forced?'dragged':this.quality<.85?'early':this.daring>.88?'under':this.daring>.45?'steep':'drop')}
+ /* balance, the barrel, and all the ways it can end. b is how far over they are: 1 is off the front, -1 off the back. Left alone it always gets worse, so the player leans the other way.
+    In the right place on the wave the board runs smoothly. High, low, too deep or in the spit, it bucks. Crouching (pace 1) steadies it */
  gone(dt,psi,h,top,pump){const L=this.L,S=this.w.S,q=this.w.read(psi*this.w.H,this.w.rowAt(psi*this.w.H,h,this.a)),tipP=this.w.read(psi*this.w.H,ROW.tip+3),was=this.covered;
   this.covered=psi>.3&&tipP[0]>q[0]+.04&&psi<S.fall+S.hold*1.2;if(this.covered){this.tube+=dt;this.deep=Math.max(this.deep,psi);if(!was){this.say('in');this.inAt=this.t}}else if(was&&this.tube>.6&&psi<1)this.events.push('peek');
   /* a spit comes when the barrel has held for a while, and again as it runs out into the channel */
   const n=this.spits.length;if(this.spitAt==null&&this.covered&&(n==0&&this.tube>2.6||n==1&&this.x>this.w.run-30&&this.t-this.spits[0]>2.5)){this.spitAt=this.t;this.spits.push(this.t);this.events.push('spit')}
   this.white=chase(this.white,this.spitAt!=null?this.gust*.8:0,9,dt);
-  const skill=1.25-.12*this.sk[2],blow=(this.gust||0)*3.2+(this.covered?.55+.45*smooth(S.fall*.8,S.fall+S.hold*.6,psi):.25)+Math.abs(this.om)*.16+smooth(0,-1.5,this.a)*.3+(this.brake||0)*.2,push=wobble(this.t*1.5,this.bn)*blow*L.shaky*skill*(1-.62*pump);
-  this.b+=(push*1.7+this.b*.9*L.shaky-this.b*L.right*1.2-this.b*(1.1+1.6*pump))*dt;this.b=clamp(this.b,-1.2,1.2);this.tip=chase(this.tip,clamp(-this.om*.32+this.b*.55,-.9,.9),8,dt);
+  const skill=1.25-.12*this.sk[2],off=this.off=clamp(smooth(.22,.05,this.a/h)+smooth(.72,.95,this.a/top)+smooth(S.fall*.85,S.fall+S.hold*.5,psi)),blow=(this.gust||0)*1.7+.75+.8*off+Math.abs(this.om)*.10+(this.brake||0)*.25,push=wobble(this.t*.95,this.bn)*blow*L.shaky*skill*(1-.4*pump);
+  this.b+=(push+this.b*(L.tippy+.5*off*L.shaky)+this.ln*TUNE.lean)*dt*(this.turned?1:.35);this.b=clamp(this.b,-1.2,1.2);this.tip=chase(this.tip,clamp(-this.om*.32+this.b*.55,-.9,.9),8,dt);
   if(Math.abs(this.b)>=1)return this.over(this.gust>.3?'spit':'spill');
   if(this.a>top-.2){if(psi<-2.6&&this.quality<.5&&this.v<9)return this.over('missed');if(psi<-1.15&&this.v>6)return this.over('kick');return this.over('falls')}
   /* the lip coming down on your head, or on all of you */
@@ -67,8 +70,8 @@ export class Ride{
  over(k){this.end=k;this.endT=this.t}
  get wiped(){return !!this.end&&!['out','kick','missed'].includes(this.end)}
  /* a surfing score out of ten */
- score(){const H=this.w.H,big=smooth(3.8,8.8,H),tube=this.tube,L=this.L;if(this.end=='missed')return 0;let s=.6+1.5*big+.7*this.quality+Math.min(4.6,tube*.72)*(.72+.4*big)+Math.min(1,Math.max(0,this.deep-1.2)*.6);if(this.end=='out')s+=.8+.6*smooth(.5,3,tube);if(this.wiped)s*=.42;return Math.round(clamp(s*L.pts,.1,10)*100)/100}}
+ score(){const H=this.w.H,big=smooth(3.8,8.8,H),tube=this.tube,L=this.L;if(this.end=='missed')return 0;let s=.6+1.5*big+.3*this.quality+1.7*this.daring*(this.wiped&&this.tube<.4?.3:1)+Math.min(4.6,tube*.72)*(.72+.4*big)+Math.min(1,Math.max(0,this.deep-1.2)*.6);if(this.end=='out')s+=.8+.6*smooth(.5,3,tube);if(this.wiped)s*=.42;return Math.round(clamp(s*L.pts,.1,10)*100)/100}}
 /* steers by itself. It rides behind the menu, shows new players how it is done, and tests that every wave can be made */
-export function pilot(r,o={}){const L=r.L,psi=r.psi,S=r.w.S,H=r.w.H,I={...NO_INPUT};if(r.phase=='tow'){I.go=psi>(o.go??(L.early+L.late)/2);return I}
+export function pilot(r,o={}){const L=r.L,psi=r.psi,S=r.w.S,H=r.w.H,I={...NO_INPUT};if(r.phase=='tow'){I.go=psi>(o.go??L.late);return I}
  if(!r.turned&&psi<.4){I.climb=-.6;return I}
- const gap=psi-(o.deep??S.fall*.62),at=H*clamp(.46+gap*.16,.30,.72);I.climb=clamp((at-r.a)*.8/Math.max(1,H*.22)+.18-r.th*.35,-1,1);I.pace=gap<-1.1&&psi>-3&&r.v>8?-1:r.gust>.1||gap>.5?1:0;return I}
+ const gap=psi-(o.deep??S.fall*.62),at=H*clamp(.46+gap*.16,.30,.72);I.climb=clamp((at-r.a)*.8/Math.max(1,H*.22)+.18-r.th*.35,-1,1);I.lean=clamp(-r.b*3.5,-1,1);I.pace=gap<-1.1&&psi>-3&&r.v>8?-1:r.gust>.1||gap>.5?1:0;return I}

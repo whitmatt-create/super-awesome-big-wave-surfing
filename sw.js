@@ -1,6 +1,6 @@
 /* Keeps a copy of the game, so it can be played without a connection after the first visit. When there is a connection the newest version is always used.
    If a file is added, list it here and raise the number in NAME. */
-const NAME='super-awesome-surf-1';
+const NAME='super-awesome-surf-2';
 const FILES=['./','css/style.css','manifest.webmanifest','icon-192.png','icon-512.png',...['500','700'].map(n=>`fonts/barlow-${n}.woff2`),...['600','800'].map(n=>`fonts/barlow-condensed-${n}.woff2`),...['audio','game','input','levels','main','math','ragdoll','render','rescue','ride','shaders','shapes','spots','spray','surfers','wave'].map(n=>`js/${n}.js`)];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(NAME).then(c=>Promise.all(FILES.map(f=>c.add(new Request(f,{cache:'reload'})).catch(()=>{})))))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('super-awesome-surf-')&&n!=NAME).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));

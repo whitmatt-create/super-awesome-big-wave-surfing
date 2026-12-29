@@ -21,22 +21,22 @@ function padTick(now){const p=pads();last={};if(!p)return;const ax=p.axes,B=p.bu
  if($('splash')){if(any)$('splash').click()}
  else if(page()){const d=['up','down','left','right'].find((k,i)=>B[12+i]),m=Math.max(Math.abs(lx),Math.abs(ly));let w=d||null;if(!w&&m>(goWay?PAD.stop:PAD.go))w=Math.abs(ly)>=Math.abs(lx)?(ly<0?'up':'down'):lx<0?'left':'right';if(!w)goWay=null;else if(w!=goWay){goWay=w;goAt=now+PAD.first;walk(w)}else if(now>goAt){goAt=now+PAD.again;walk(w)}
   if(Math.abs(ry)>PAD.dead)$('menu').scrollTop+=ry*14;if(fresh(0)){const a=document.activeElement;if(picks().includes(a))a.click();else home()}if(fresh(1)||fresh(9)){const b=picks().find(e=>e.classList.contains('back'));if(b)b.click()}}
- else{if(fresh(0)||fresh(7)||fresh(5))TAPS.go=true;if(fresh(9))TAPS.pause=true;if(fresh(0)||fresh(1))TAPS.skip=true;last={x:clamp(curve(lx)+(B[15]?1:0)-(B[14]?1:0),-1,1),y:clamp(curve(ly)+(B[13]?1:0)-(B[12]?1:0),-1,1),ry:curve(ry),tuck:p.buttons[7]?Math.max(p.buttons[7].value,+p.buttons[7].pressed):0,stall:p.buttons[6]?Math.max(p.buttons[6].value,+p.buttons[6].pressed):0}}
+ else{if(fresh(0))TAPS.go=true;if(fresh(9))TAPS.pause=true;if(fresh(0)||fresh(1))TAPS.skip=true;last={x:clamp(curve(lx)+(B[15]?1:0)-(B[14]?1:0),-1,1),y:clamp(curve(ly)+(B[13]?1:0)-(B[12]?1:0),-1,1),ry:curve(ry),fwd:p.buttons[7]?Math.max(p.buttons[7].value,+p.buttons[7].pressed):0,back:p.buttons[6]?Math.max(p.buttons[6].value,+p.buttons[6].pressed):0}}
  was=B}
 /* --- keyboard --- */
-const TYPED={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',Space:'go',Enter:'go'};
+const TYPED={ArrowLeft:'l',KeyA:'a',ArrowRight:'r',KeyD:'d',ArrowUp:'u',KeyW:'u',ArrowDown:'dn',KeyS:'dn',Space:'go',Enter:'go'};
 addEventListener('keydown',e=>{if(e.target.matches&&e.target.matches('input'))return;input.onwake&&input.onwake();if(e.code=='Escape'||e.code=='KeyP'){e.preventDefault();const b=page()&&picks().find(x=>x.classList.contains('back'));if(b)b.click();else if(!page())TAPS.pause=true;return}const k=TYPED[e.code];if(!k)return;setKind('keys');if(page())return;e.preventDefault();if(!e.repeat&&k=='go')TAPS.go=TAPS.skip=true;keys.add(k)});
 addEventListener('keyup',e=>{const k=TYPED[e.code];if(k)keys.delete(k)});addEventListener('blur',()=>keys.clear());
 /* --- touch: a thumb slides up, down, left or right from wherever it lands. Mouse and touch both mark places in the rescue --- */
-const sticks=new Map();let stage=null;export const touch={x:0,y:0,tuck:false,stall:false};
+const sticks=new Map();let stage=null;export const touch={x:0,y:0,back:false,fwd:false};
 export function bind(el){stage=el;const at=e=>{const r=el.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
  el.addEventListener('pointerdown',e=>{input.onwake&&input.onwake();setKind(e.pointerType=='touch'?'touch':'keys');const p=at(e);input.pointer=p;TAPS.tap=p;TAPS.skip=true;if(e.pointerType=='touch'){sticks.set(e.pointerId,{x:e.clientX,y:e.clientY});try{el.setPointerCapture(e.pointerId)}catch(_){}}});
  el.addEventListener('pointermove',e=>{input.pointer=at(e);if(e.pointerType=='mouse'&&Math.abs(e.movementX)+Math.abs(e.movementY)>2&&input.kind=='pad')setKind('keys');const s=sticks.get(e.pointerId);if(s)for(const [k,c] of [['x',e.clientX],['y',e.clientY]]){const d=c-s[k];if(Math.abs(d)>75)s[k]=c-Math.sign(d)*75;touch[k]=Math.abs(d)<12?0:clamp(d/58,-1,1)}});
  const off=e=>{const s=sticks.get(e.pointerId);if(s){touch.x=touch.y=0;sticks.delete(e.pointerId)}};el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off);
- for(const k of ['tuck','stall']){const b=$('b'+k),set=v=>e=>{e.preventDefault();touch[k]=v;b.classList.toggle('on',v)};b.addEventListener('pointerdown',set(true));for(const x of ['pointerup','pointercancel','pointerleave'])b.addEventListener(x,set(false))}
+ for(const k of ['back','fwd']){const b=$('b'+k),set=v=>e=>{e.preventDefault();touch[k]=v;b.classList.toggle('on',v)};b.addEventListener('pointerdown',set(true));for(const x of ['pointerup','pointercancel','pointerleave'])b.addEventListener(x,set(false))}
  $('bgo').addEventListener('pointerdown',e=>{e.preventDefault();TAPS.go=true})}
 export const tapGo=()=>{TAPS.go=true};
-/* what is being asked for right now. Single presses are handed over once. climb and pace are for riding, x and y for pointing */
-export function read(now){padTick(now);const k=v=>keys.has(v)?1:0,x=clamp(k('r')-k('l')+(last.x||0)+touch.x,-1,1),y=clamp(k('d')-k('u')+(last.y||0)+touch.y,-1,1),o={x,y,climb:-y,pace:clamp(x+(last.tuck||0)-(last.stall||0)+(+touch.tuck)-(+touch.stall),-1,1),...TAPS};for(const n in TAPS)TAPS[n]=false;return o}
+/* what is being asked for right now. Single presses are handed over once. climb, pace and lean are for riding, x and y for pointing */
+export function read(now){padTick(now);const k=v=>keys.has(v)?1:0,x=clamp(k('r')-k('l')+(last.x||0)+touch.x,-1,1),y=clamp(k('dn')-k('u')+(last.y||0)+touch.y,-1,1),o={x,y,aim:clamp(x+k('d')-k('a'),-1,1),climb:-y,pace:x,lean:clamp(k('d')-k('a')+(last.fwd||0)-(last.back||0)+(+touch.fwd)-(+touch.back),-1,1),...TAPS};for(const n in TAPS)TAPS[n]=false;return o}
 export const flush=()=>{for(const n in TAPS)TAPS[n]=false};
 export function buzz(ms,hard=.6){if(!input.buzz)return;try{if(input.kind=='pad'){const p=pads(),v=p&&p.vibrationActuator;if(v)v.playEffect('dual-rumble',{duration:ms,weakMagnitude:hard,strongMagnitude:hard*.8}).catch(()=>{})}else if(input.kind=='touch'&&navigator.vibrate)navigator.vibrate(ms)}catch(e){}}

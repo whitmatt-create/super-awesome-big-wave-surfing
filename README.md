@@ -12,13 +12,14 @@ You watch from the shore for the whole wave, from the tow-in to the rescue.
 |---|---|---|---|
 | Let go of the rope | Space | A | "Let go" button |
 | Up and down the wall | Up / Down | Left stick | Slide a thumb |
-| Stall, to slow down | Left | Left stick or L2 | "Stall" button |
-| Speed up and crouch | Right | Left stick or R2 | "Speed" button |
+| Stall, to slow down | Left | Left stick | Slide a thumb |
+| Speed up and crouch | Right | Left stick | Slide a thumb |
+| Balance: lean back, lean forward | A, D | L2, R2 | "Lean" buttons |
 | Mark the surfer | Click, or arrows and Space | Left stick and A | Tap them |
 
-1. **Tow-in.** Hold on until the wave stands up, then let go.
-2. **Drop.** You go to the bottom by yourself. Climb back up as the lip starts to throw.
-3. **Barrel.** Stall to let it catch you, speed up to stay ahead of the foam ball, and crouch when the spit comes.
+1. **Tow-in.** Hold on until the wave stands up, then let go. The later, the steeper and the better the score, until the lip takes you.
+2. **Drop.** You go to the bottom by yourself. Climb back up straight away.
+3. **Barrel.** Stall to let it catch you, speed up to stay ahead of the foam ball, and crouch when the spit comes. Balance the whole way by leaning against the marker.
 4. **Rescue.** After a wipe-out, the jet ski comes in. Mark the surfer when they bob up in the whitewater, before they run out of air or reach the reef.
 
 ## Running it
