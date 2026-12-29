@@ -21,7 +21,7 @@ function padTick(now){const p=pads();last={};if(!p)return;const ax=p.axes,B=p.bu
  if($('splash')){if(any)$('splash').click()}
  else if(page()){const d=['up','down','left','right'].find((k,i)=>B[12+i]),m=Math.max(Math.abs(lx),Math.abs(ly));let w=d||null;if(!w&&m>(goWay?PAD.stop:PAD.go))w=Math.abs(ly)>=Math.abs(lx)?(ly<0?'up':'down'):lx<0?'left':'right';if(!w)goWay=null;else if(w!=goWay){goWay=w;goAt=now+PAD.first;walk(w)}else if(now>goAt){goAt=now+PAD.again;walk(w)}
   if(Math.abs(ry)>PAD.dead)$('menu').scrollTop+=ry*14;if(fresh(0)){const a=document.activeElement;if(picks().includes(a))a.click();else home()}if(fresh(1)||fresh(9)){const b=picks().find(e=>e.classList.contains('back'));if(b)b.click()}}
- else{if(fresh(0))TAPS.go=true;if(fresh(9))TAPS.pause=true;if(fresh(0)||fresh(1))TAPS.skip=true;last={x:clamp(curve(lx)+(B[15]?1:0)-(B[14]?1:0),-1,1),y:clamp(curve(ly)+(B[13]?1:0)-(B[12]?1:0),-1,1),ry:curve(ry),fwd:p.buttons[7]?Math.max(p.buttons[7].value,+p.buttons[7].pressed):0,back:p.buttons[6]?Math.max(p.buttons[6].value,+p.buttons[6].pressed):0}}
+ else{if(fresh(0))TAPS.go=true;if(fresh(9))TAPS.pause=true;if(fresh(0)||fresh(1))TAPS.skip=true;last={x:clamp(curve(lx)+(B[15]?1:0)-(B[14]?1:0),-1,1),y:clamp(curve(ly)+(B[13]?1:0)-(B[12]?1:0),-1,1),ry:curve(ry),fwd:p.buttons[7]?p.buttons[7].value||+p.buttons[7].pressed:0,back:p.buttons[6]?p.buttons[6].value||+p.buttons[6].pressed:0}}
  was=B}
 /* --- keyboard --- */
 const TYPED={ArrowLeft:'l',KeyA:'a',ArrowRight:'r',KeyD:'d',ArrowUp:'u',KeyW:'u',ArrowDown:'dn',KeyS:'dn',Space:'go',Enter:'go'};
